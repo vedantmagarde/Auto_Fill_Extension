@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { width: 380px; padding: 12px; margin: 0; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; }
+  ul { margin: 4px 0 8px; padding-left: 18px; max-height: 140px; overflow: auto; }
+  li { margin: 2px 0; word-break: break-word; }
+  .learn-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 6px 0; }
+  .learn-item .q { font-weight: 600; }
+  .learn-item .a { color: var(--muted); margin: 2px 0 6px; white-space: pre-wrap; max-height: 60px; overflow: auto; }
+  .learn-item select { width: 100%; }
+  .learn-head { display: flex; justify-content: space-between; align-items: center; }
+  #pendingList { max-height: 300px; overflow: auto; }
+</style>
+</head>
+<body>
+  <h2 style="margin:0 0 10px">Job AutoFill <span class="muted small">local only</span></h2>
+  <div class="row">
+    <button id="fill" class="primary">Fill this page</button>
+    <button id="clear">Clear highlights</button>
+  </div>
+  <p class="small muted">Shortcut: Alt+Shift+F. Green = filled, yellow = please check, red = fill it yourself (I'll learn it).</p>
+  <div id="result"></div>
+
+  <div id="learnBox" hidden>
+    <div class="learn-head">
+      <h3 style="margin:10px 0 4px">Learned from your typing</h3>
+      <span><button id="saveAll" class="primary small-btn">Save checked</button> <button id="discardAll" class="small-btn">Discard all</button></span>
+    </div>
+    <div id="pendingList"></div>
+  </div>
+
+  <p style="margin-top:12px"><a href="#" id="openOptions">Edit my profile &amp; learned answers →</a></p>
+  <script src="src/fields.js"></script>
+  <script src="src/matcher.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

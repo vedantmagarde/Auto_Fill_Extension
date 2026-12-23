@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Job AutoFill – My profile</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 14px 0; padding: 10px 14px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .grid label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+  .grid label.wide { grid-column: 1 / -1; }
+  .grid textarea { min-height: 80px; resize: vertical; }
+  .bar { position: sticky; top: 0; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); z-index: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; }
+  td.v { max-width: 320px; white-space: pre-wrap; word-break: break-word; }
+  .sens { color: #ca8a04; font-size: 11px; }
+</style>
+</head>
+<body>
+  <h1>Job AutoFill <span class="muted small">— everything is stored only in this browser on this laptop</span></h1>
+
+  <div class="bar">
+    <button id="save" class="primary">Save profile</button>
+    <span id="status" class="muted"></span>
+    <span style="flex:1"></span>
+    <button id="export">Export backup</button>
+    <label><button id="importBtn" type="button">Import backup</button><input id="import" type="file" accept=".json" hidden></label>
+  </div>
+
+  <form id="profile"></form>
+
+  <fieldset>
+    <legend>Settings</legend>
+    <label><input type="checkbox" id="s_overwrite"> Overwrite fields that already have a value</label><br>
+    <label><input type="checkbox" id="s_highlight"> Highlight fields after filling</label><br>
+    <label><input type="checkbox" id="s_learn"> Learn from what I type</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Learned answers <span class="muted small" id="ruleCount"></span></legend>
+    <p class="small muted">Questions it learned from you. “Answer” = exact text it types; “Profile field” = it uses your profile value.</p>
+    <input id="filter" placeholder="Search…" style="width:100%;margin-bottom:8px">
+    <table><thead><tr><th>Question</th><th>Uses</th><th>Site</th><th></th></tr></thead><tbody id="rules"></tbody></table>
+  </fieldset>
+
+  <fieldset>
+    <legend>Danger zone</legend>
+    <button id="wipe">Delete ALL my data from this extension</button>
+  </fieldset>
+
+  <script src="src/fields.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
