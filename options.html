@@ -2,56 +2,112 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Job AutoFill – My profile</title>
+<title>Job AutoFill – Profiles, Resumes &amp; Local Backup</title>
 <link rel="stylesheet" href="ui.css">
 <style>
-  body { max-width: 900px; margin: 24px auto; padding: 0 16px; }
-  fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 14px 0; padding: 10px 14px; }
+  body { max-width: 960px; margin: 24px auto; padding: 0 16px 48px; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 14px 0; padding: 12px 16px; }
   legend { font-weight: 600; padding: 0 6px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
   .grid label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
   .grid label.wide { grid-column: 1 / -1; }
-  .grid textarea { min-height: 80px; resize: vertical; }
-  .bar { position: sticky; top: 0; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); z-index: 1; }
+  .grid textarea { min-height: 76px; resize: vertical; }
+  .bar { position: sticky; top: 0; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); z-index: 2; flex-wrap: wrap; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; }
-  td.v { max-width: 320px; white-space: pre-wrap; word-break: break-word; }
-  .sens { color: #ca8a04; font-size: 11px; }
+  td.v { max-width: 340px; white-space: pre-wrap; word-break: break-word; }
+  .sens { color: var(--warn); font-size: 11px; }
+  .repeat-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 8px 0; background: var(--card); }
+  .repeat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 </style>
 </head>
 <body>
-  <h1>Job AutoFill <span class="muted small">— everything is stored only in this browser on this laptop</span></h1>
+  <h1>Job AutoFill <span class="muted small">— private, local-only, file-backed</span></h1>
 
   <div class="bar">
-    <button id="save" class="primary">Save profile</button>
-    <span id="status" class="muted"></span>
+    <select id="profileSelect" title="Active profile"></select>
+    <button id="newProfile" type="button">+ New profile</button>
+    <button id="renameProfile" type="button">Rename</button>
+    <button id="dupProfile" type="button">Duplicate</button>
+    <button id="delProfile" type="button" class="danger">Delete</button>
     <span style="flex:1"></span>
-    <button id="export">Export backup</button>
-    <label><button id="importBtn" type="button">Import backup</button><input id="import" type="file" accept=".json" hidden></label>
+    <button id="save" class="primary">Save profile</button>
+    <span id="status" class="ok-text small"></span>
   </div>
+
+  <fieldset>
+    <legend>Local File Persistence (Recommended — Safe from browser storage resets)</legend>
+    <p class="small muted" style="margin-top:0">
+      Chrome extension storage persists across restarts, but uninstalling or clearing browser data deletes it.
+      Link a local file (e.g. <code>personal-data.local.json</code> inside your gitignored folder) so your profiles, work history, and learned answers stay written to disk.
+    </p>
+    <div class="row-wrap">
+      <button id="linkSaveFile" type="button" class="primary">Create / Link local .json file</button>
+      <button id="linkOpenFile" type="button">Load &amp; Link existing .json file</button>
+      <button id="syncFileBtn" type="button">Sync now</button>
+      <button id="reloadFileBtn" type="button">Restore from linked file</button>
+      <button id="unlinkFileBtn" type="button">Unlink</button>
+      <span style="flex:1"></span>
+      <button id="export" type="button">Download backup</button>
+      <label><button id="importBtn" type="button">Import JSON</button><input id="import" type="file" accept=".json" hidden></label>
+    </div>
+    <p id="fileSyncStatus" class="small muted" style="margin:8px 0 0"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Resume PDFs (Auto-attached to file upload fields)</legend>
+    <div class="row-wrap">
+      <label>Active resume for this profile:
+        <select id="activeResume" style="margin-left:6px;min-width:220px"></select>
+      </label>
+      <label><button id="uploadResumeBtn" type="button">+ Upload Resume PDF</button><input id="uploadResume" type="file" accept=".pdf,.doc,.docx" hidden></label>
+      <button id="deleteResumeBtn" type="button" class="danger small-btn">Delete selected PDF</button>
+    </div>
+    <p id="resumeInfo" class="small muted" style="margin:6px 0 0"></p>
+  </fieldset>
 
   <form id="profile"></form>
 
   <fieldset>
+    <legend>Work History (Used for Work Experience 1, 2, 3…)</legend>
+    <p class="small muted" style="margin-top:0">Entry #1 also populates Current Company / Title if filled. Entry #2+ fills "Previous / Experience 2" sections on Workday, Greenhouse, and Lever.</p>
+    <div id="expList"></div>
+    <button id="addExp" type="button">+ Add Work Experience</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Education History (Used for Education 1, 2…)</legend>
+    <div id="eduList"></div>
+    <button id="addEdu" type="button">+ Add Education</button>
+  </fieldset>
+
+  <fieldset>
     <legend>Settings</legend>
     <label><input type="checkbox" id="s_overwrite"> Overwrite fields that already have a value</label><br>
-    <label><input type="checkbox" id="s_highlight"> Highlight fields after filling</label><br>
-    <label><input type="checkbox" id="s_learn"> Learn from what I type</label>
+    <label><input type="checkbox" id="s_highlight"> Highlight fields after filling (green/yellow/red)</label><br>
+    <label><input type="checkbox" id="s_learn"> Learn from what I type</label><br>
+    <label><input type="checkbox" id="s_floatingWidget"> Show floating AutoFill bar on pages with forms</label><br>
+    <label><input type="checkbox" id="s_autoAttachResume"> Auto-attach active resume PDF to Resume upload inputs</label>
+    <div style="margin-top:10px">
+      <label class="small" style="display:block;margin-bottom:4px">Ignored / blocked domains (one per line — disables learning &amp; floating bar on these sites):</label>
+      <textarea id="s_blockedHosts" rows="3" style="width:100%" placeholder="e.g.&#10;mail.google.com&#10;chase.com"></textarea>
+    </div>
   </fieldset>
 
   <fieldset>
     <legend>Learned answers <span class="muted small" id="ruleCount"></span></legend>
-    <p class="small muted">Questions it learned from you. “Answer” = exact text it types; “Profile field” = it uses your profile value.</p>
-    <input id="filter" placeholder="Search…" style="width:100%;margin-bottom:8px">
-    <table><thead><tr><th>Question</th><th>Uses</th><th>Site</th><th></th></tr></thead><tbody id="rules"></tbody></table>
+    <p class="small muted">Supports template variables in answers: <code>{{company}}</code>, <code>{{role}}</code>, <code>{{today}}</code>, <code>{{full_name}}</code>, <code>{{first_name}}</code>, <code>{{email}}</code>.</p>
+    <input id="filter" placeholder="Search questions or answers…" style="width:100%;margin-bottom:8px">
+    <table><thead><tr><th>Question</th><th>Uses / Answer</th><th>Site</th><th></th></tr></thead><tbody id="rules"></tbody></table>
   </fieldset>
 
   <fieldset>
     <legend>Danger zone</legend>
-    <button id="wipe">Delete ALL my data from this extension</button>
+    <button id="wipe" class="danger">Delete ALL data from browser storage</button>
   </fieldset>
 
   <script src="src/fields.js"></script>
+  <script src="src/storage.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

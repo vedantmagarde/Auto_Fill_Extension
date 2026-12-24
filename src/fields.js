@@ -1,16 +1,9 @@
-// Field dictionary: every profile field the extension knows, and the many ways
-// forms ask for it. Add your own synonyms to `re` if a site uses odd wording.
-//   key   – profile key
-//   label – shown in the profile editor
-//   group – section in the profile editor
-//   ac    – HTML autocomplete tokens that mean this field
-//   re    – regexes tested against normalized label text (lowercase, no punctuation)
-//   not   – if any of these match, this field is NOT a match
-//   sensitive – never auto-filled; you are always asked
-//   long  – shown as a textarea in the profile editor
+// Field schema: key, label, group, ac (autocomplete), re, not, sensitive, long.
 (function (g) {
+  const SKILL_NOUNS =
+    '(java|python|javascript|typescript|react|angular|vue|node|express|next|nuxt|django|flask|fastapi|spring|ruby|rails|php|laravel|go|golang|rust|kotlin|swift|scala|c\\+\\+|c#|dotnet|sql|nosql|mysql|postgres|postgresql|mongodb|redis|aws|azure|gcp|docker|kubernetes|k8s|terraform|linux|git|figma|photoshop|excel|powerbi|tableau|spark|hadoop|pytorch|tensorflow|ml|ai|llm|graphql|rest|selenium|cypress|playwright|sap|salesforce)';
+
   const FIELDS = [
-    // ---------- Personal ----------
     { key: 'first_name', label: 'First name', group: 'Personal', ac: ['given-name'],
       re: [/\bfirst ?name\b/, /\bgiven name\b/, /\bforename\b/, /\bfname\b/] },
     { key: 'middle_name', label: 'Middle name', group: 'Personal', ac: ['additional-name'],
@@ -22,6 +15,8 @@
       not: [/\b(company|employer|organi[sz]ation|college|university|school|institut\w*|project|file|user ?name|degree|course|referr?\w*|reference|manager|father|mother|spouse|guardian|emergency)\b/] },
     { key: 'preferred_name', label: 'Preferred name', group: 'Personal',
       re: [/\bpreferred (first )?name\b/, /\bnick ?name\b/] },
+    { key: 'pronouns', label: 'Pronouns', group: 'Personal', sensitive: true,
+      re: [/\bpronouns\b/] },
     { key: 'email', label: 'Email', group: 'Personal', ac: ['email'],
       re: [/\be ?mail\b/, /\bmail id\b/] },
     { key: 'phone', label: 'Phone / mobile', group: 'Personal', ac: ['tel', 'tel-national'],
@@ -36,7 +31,6 @@
     { key: 'nationality', label: 'Nationality / citizenship', group: 'Personal',
       re: [/\bnationality\b/, /\bcitizenship\b/] },
 
-    // ---------- Address ----------
     { key: 'address_line1', label: 'Address line 1', group: 'Address', ac: ['address-line1', 'street-address'],
       re: [/\baddress line 1\b/, /\bstreet( address)?\b/, /^(current |permanent |home |postal |residential )?address$/, /\baddress 1\b/],
       not: [/\be ?mail\b/, /\bip address\b/, /\bweb\b/] },
@@ -44,7 +38,7 @@
       re: [/\baddress line 2\b/, /\baddress 2\b/, /\bapartment\b/, /\bsuite\b/] },
     { key: 'city', label: 'City', group: 'Address', ac: ['address-level2'],
       re: [/\bcity\b/, /\btown\b/, /^(current )?location$/, /\bcurrent location\b/, /\bcity of residence\b/],
-      not: [/\bpreferred\b/, /\bdesired\b/, /\bwilling\b/] },
+      not: [/\bpreferred\b/, /\bdesired\b/, /\bwilling\b/, /\bwork\b/] },
     { key: 'state', label: 'State / province', group: 'Address', ac: ['address-level1'],
       re: [/^state$/, /\bstate( or)? province\b/, /\bprovince\b/, /^(state|region)( of residence)?$/] },
     { key: 'postal_code', label: 'Postal / ZIP / PIN code', group: 'Address', ac: ['postal-code'],
@@ -53,24 +47,33 @@
       re: [/\bcountry\b/, /\bcountry of residence\b/],
       not: [/\bcode\b/, /\bcitizen/] },
 
-    // ---------- Links ----------
     { key: 'linkedin', label: 'LinkedIn URL', group: 'Links',
       re: [/\blinked ?in\b/] },
     { key: 'github', label: 'GitHub URL', group: 'Links',
       re: [/\bgit ?hub\b/] },
     { key: 'portfolio', label: 'Portfolio / personal website', group: 'Links', ac: ['url'],
       re: [/\bportfolio\b/, /\bpersonal (website|site|url)\b/, /^website$/, /\bwebsite url\b/, /\bblog\b/],
-      not: [/\bcompany\b/, /\blinked ?in\b/, /\bgit ?hub\b/] },
+      not: [/\bcompany\b/, /\blinked ?in\b/, /\bgit ?hub\b/, /\btwitter\b/] },
+    { key: 'twitter', label: 'X / Twitter URL', group: 'Links',
+      re: [/\btwitter\b/, /\bx com\b/, /\bx handle\b/] },
 
-    // ---------- Work ----------
     { key: 'current_company', label: 'Current company', group: 'Work', ac: ['organization'],
-      re: [/\bcurrent (company|employer|organi[sz]ation)\b/, /\b(present|latest|most recent) (company|employer)\b/, /^(company|employer)( name)?$/, /\bcurrent (company|employer) name\b/],
-      not: [/\breferr?\w*\b/, /\bprevious\b/] },
+      re: [/\bcurrent (company|employer|organi[sz]ation)\b/, /\b(present|latest|most recent|previous) (company|employer)\b/, /^(company|employer)( name)?$/, /\bcurrent (company|employer) name\b/],
+      not: [/\breferr?\w*\b/] },
     { key: 'current_title', label: 'Current job title', group: 'Work', ac: ['organization-title'],
-      re: [/\bcurrent (job )?(title|designation|role|position)\b/, /^(job )?title$/, /^designation$/, /\bjob title\b/] },
+      re: [/\bcurrent (job )?(title|designation|role|position)\b/, /^(job )?title$/, /^designation$/, /\bjob title\b/, /\brole ?title\b/],
+      not: [/\bapplied\b/, /\bapplying\b/, /\bdesired\b/] },
+    { key: 'exp_start_date', label: 'Work start date (YYYY-MM)', group: 'Work',
+      re: [/\b(start|from|joining) date\b/, /^from$/],
+      not: [/\bearliest\b/, /\bwhen can you\b/, /\bcollege\b/, /\bdegree\b/, /\bschool\b/, /\buniversity\b/] },
+    { key: 'exp_end_date', label: 'Work end date (YYYY-MM or Present)', group: 'Work',
+      re: [/\b(end|to|leaving) date\b/, /^to$/],
+      not: [/\bcollege\b/, /\bdegree\b/, /\bschool\b/, /\buniversity\b/, /\bgraduation\b/] },
+    { key: 'exp_description', label: 'Work role summary / responsibilities', group: 'Work', long: true,
+      re: [/\brole (summary|description)\b/, /\bjob (description|responsibilities)\b/, /\bkey responsibilities\b/, /\bachievements\b/] },
     { key: 'total_experience', label: 'Total experience (years)', group: 'Work',
       re: [/\b(total|overall) (work |professional )?experience\b/, /\byears of (total |professional |work )?experience\b/, /\bexperience (in years|\(years\)|years)\b/, /^experience$/, /\bhow many years\b.*\bexperience\b/],
-      not: [/\brelevant\b/, /\bin (java|python|react|sql)\b/] },
+      not: [/\brelevant\b/, /\bhands ?on experience (in|with)\b/, new RegExp(`\\b(in|with|using) ${SKILL_NOUNS}\\b`)] },
     { key: 'relevant_experience', label: 'Relevant experience (years)', group: 'Work',
       re: [/\brelevant (work )?experience\b/] },
     { key: 'notice_period', label: 'Notice period (e.g. 30 days / Immediate)', group: 'Work',
@@ -85,12 +88,13 @@
       re: [/\bsponsorship\b/, /\brequire\w* (a )?visa\b/] },
     { key: 'relocate', label: 'Willing to relocate? (Yes/No)', group: 'Work',
       re: [/\brelocat\w*\b/] },
+    { key: 'work_mode', label: 'Preferred work mode (Remote/Hybrid/Onsite)', group: 'Work',
+      re: [/\bwork (mode|arrangement|setting|type)\b/, /\b(remote|hybrid|on ?site) preference\b/] },
     { key: 'preferred_location', label: 'Preferred work location', group: 'Work',
       re: [/\bpreferred (work |job )?location\b/, /\bdesired location\b/] },
     { key: 'skills', label: 'Key skills (comma separated)', group: 'Work', long: true,
       re: [/^(key |technical |primary )?skills?( set)?$/, /\bkey skills\b/, /\btechnical skills\b/] },
 
-    // ---------- Education ----------
     { key: 'highest_degree', label: 'Highest degree (e.g. B.Tech)', group: 'Education',
       re: [/\bhighest (degree|qualification|education)\b/, /^(degree|qualification)$/, /\beducation(al)? (level|qualification)\b/] },
     { key: 'major', label: 'Major / specialization', group: 'Education',
@@ -102,17 +106,16 @@
     { key: 'gpa', label: 'GPA / CGPA / %', group: 'Education',
       re: [/\b(c?gpa|cpi)\b/, /^(percentage|grade|marks)$/, /\baggregate\b/] },
 
-    // ---------- Other ----------
     { key: 'referral_source', label: 'How did you hear about us?', group: 'Other',
       re: [/\bhow did you (hear|find|learn|come to know)\b/, /^source$/, /\bwhere did you (hear|find)\b/] },
-    { key: 'cover_letter', label: 'Short cover letter / summary', group: 'Other', long: true,
+    { key: 'cover_letter', label: 'Short cover letter / summary (supports {{company}}, {{role}})', group: 'Other', long: true,
       re: [/\bcover letter\b/, /\b(professional )?summary\b/, /\babout (yourself|you)\b/, /\btell us about yourself\b/] },
   ];
 
-  // Words that mean "this field is about SOMEONE ELSE", so don't put your data there.
+  // Fields belonging to someone else (never autofill with applicant data).
   const OTHER_PERSON = /\b(reference|referee|referr?er|referred by|referr?al name|emergency|manager|supervisor|spouse|father|mother|parent|guardian|recruiter|hiring manager|nominee)\b/;
 
-  // Never learn or fill these.
+  // Credentials and government IDs that must never be filled or learned.
   const SECRET = /\b(password|passcode|otp|one time|captcha|cvv|cvc|card number|credit card|security code|ssn|social security|aadhaa?r|pan (no|number)|passport (no|number)|bank account|ifsc|pin$)\b/;
 
   g.AF_FIELDS = FIELDS;

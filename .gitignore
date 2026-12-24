@@ -1,0 +1,11 @@
+# Local personal data & backups (never commit your personal info or resumes)
+personal-data*.json
+*.local.json
+*-backup-*.json
+job-autofill-backup-*.json
+resumes/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.log

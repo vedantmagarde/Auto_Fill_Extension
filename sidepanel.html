@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Job AutoFill Companion</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { margin: 0; padding: 12px; }
+  h2 { margin: 0; font-size: 16px; }
+  h3 { margin: 12px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .grid-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; background: var(--card); }
+  .chip:hover { border-color: var(--accent); }
+  .learn-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 6px 0; }
+  .learn-item textarea { width: 100%; min-height: 44px; margin: 4px 0 6px; font-size: 12px; }
+  .learn-item select { width: 100%; font-size: 12px; }
+  ul { margin: 4px 0 8px; padding-left: 18px; max-height: 150px; overflow: auto; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="row" style="justify-content:space-between">
+    <h2>AutoFill Panel</h2>
+    <select id="profileSelect" style="max-width:160px"></select>
+  </div>
+
+  <div class="grid-btns">
+    <button id="fill" class="primary">Fill Page</button>
+    <button id="undo">Undo Fill</button>
+    <button id="next">Next Red Field</button>
+    <button id="clear">Clear Marks</button>
+  </div>
+
+  <div id="syncBanner" class="banner warn" hidden>
+    <span id="syncText">Local file backup has unsaved changes.</span>
+    <button id="syncNow" class="small-btn" style="margin-left:6px">Sync now</button>
+  </div>
+
+  <div id="result"></div>
+
+  <h3>Quick Copy (Click to copy)</h3>
+  <div id="quickCopy" class="chips"></div>
+  <div id="copyStatus" class="small ok-text" style="min-height:16px;margin-top:4px"></div>
+
+  <div id="learnBox" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h3>Learned Answers</h3>
+      <span><button id="saveAll" class="primary small-btn">Save</button> <button id="discardAll" class="small-btn">Clear</button></span>
+    </div>
+    <div id="pendingList"></div>
+  </div>
+
+  <p style="margin-top:14px"><a href="#" id="openOptions">Open Full Profile, Resumes &amp; Backup →</a></p>
+
+  <script src="src/fields.js"></script>
+  <script src="src/matcher.js"></script>
+  <script src="src/storage.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
