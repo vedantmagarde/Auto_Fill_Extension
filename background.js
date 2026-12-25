@@ -111,7 +111,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'get-widget-config') {
     if (sender.frameId !== 0) return false;
     AFStorage.getState().then((s) => sendResponse({
-      floatingWidget: s.settings.floatingWidget !== false,
+      floatingWidget: !!s.settings.floatingWidget,
       blockedHosts: s.settings.blockedHosts || [],
       activeProfileName: s.activeProfile?.name || 'Default',
       pendingCount: s.pending.length,

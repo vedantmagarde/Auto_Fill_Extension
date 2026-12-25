@@ -9,7 +9,7 @@
     overwrite: false,
     highlight: true,
     learn: true,
-    floatingWidget: true,
+    floatingWidget: false,
     autoAttachResume: true,
     blockedHosts: [],
   };
@@ -117,6 +117,10 @@
     }
 
     const settings = { ...DEFAULT_SETTINGS, ...(raw.settings || {}) };
+    if (!settings.floatingWidgetUserSet && settings.floatingWidget) {
+      settings.floatingWidget = false;
+      migrated = true;
+    }
     if (!Array.isArray(settings.blockedHosts)) settings.blockedHosts = [];
     const rules = Array.isArray(raw.rules) ? raw.rules : [];
     const pending = Array.isArray(raw.pending) ? raw.pending : [];

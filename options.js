@@ -132,7 +132,7 @@ async function load() {
   $('#s_overwrite').checked = !!settings.overwrite;
   $('#s_highlight').checked = settings.highlight !== false;
   $('#s_learn').checked = settings.learn !== false;
-  $('#s_floatingWidget').checked = settings.floatingWidget !== false;
+  $('#s_floatingWidget').checked = !!settings.floatingWidget;
   $('#s_autoAttachResume').checked = settings.autoAttachResume !== false;
   $('#s_blockedHosts').value = (settings.blockedHosts || []).join('\n');
 
@@ -260,6 +260,7 @@ $('#deleteResumeBtn').onclick = async () => {
   $('#s_' + k).onchange = async () => {
     const state = await AFStorage.getState();
     state.settings[k] = $('#s_' + k).checked;
+    if (k === 'floatingWidget') state.settings.floatingWidgetUserSet = true;
     await AFStorage.saveSettings(state.settings);
     flash('Settings saved ✓');
   };

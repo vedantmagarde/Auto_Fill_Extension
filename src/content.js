@@ -8,7 +8,7 @@
     overwrite: false,
     highlight: true,
     learn: true,
-    floatingWidget: true,
+    floatingWidget: false,
     autoAttachResume: true,
     blockedHosts: [],
   };
@@ -699,8 +699,14 @@
     return result;
   }
 
+  function isEditorOrSheet(el) {
+    if (HOST === 'docs.google.com' && !location.pathname.startsWith('/forms/')) return true;
+    if (el && el.closest && el.closest('[role="grid"], [role="gridcell"], [role="application"]')) return true;
+    return false;
+  }
+
   function remember(el, value, info, kindHint) {
-    if (isSearchField(el)) return;
+    if (isSearchField(el) || isEditorOrSheet(el)) return;
     const label = AF.displayLabel(info);
     const sig = AF.signature(label);
     value = String(value || '').trim();
@@ -867,25 +873,31 @@
     }
   }
 
+  let routeObs = null;
+
   async function initWidget() {
     if (window !== window.top) return;
     const cfg = await getWidgetConfig();
-    if (!cfg.floatingWidget || isHostBlocked(cfg)) return;
+    if (!cfg.floatingWidget || isHostBlocked(cfg)) {
+      if (routeObs) { routeObs.disconnect(); routeObs = null; }
+      return;
+    }
     if (collectFields().length >= 2) {
       ensureWidget();
       updateWidget({ profileName: cfg.activeProfileName || 'Default', pendingCount: cfg.pendingCount || 0 });
+      if (routeObs) { routeObs.disconnect(); routeObs = null; }
     }
   }
 
   if (window === window.top) {
     setTimeout(initWidget, 800);
     let routeTimer = null;
-    const obs = new MutationObserver(() => {
+    routeObs = new MutationObserver(() => {
       if (widgetHost || widgetDismissed) return;
       clearTimeout(routeTimer);
       routeTimer = setTimeout(initWidget, 1000);
     });
-    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    if (document.body) routeObs.observe(document.body, { childList: true, subtree: true });
   }
 
   g.__AF = { fill, undo: undoLastFill, focusNextManual, clearMarks, collectFields };
